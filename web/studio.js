@@ -433,6 +433,14 @@ function run(on){
   });else clip.pause()
  }
 }
+let previewTiming=null,showPreviewTimingAt=0;
+function renderPreviewTiming(){
+ const label=$('previewMs');
+ let value=previewTiming===null?'—':previewTiming.toFixed(1);
+ if(language.value==='ru')value=value.replace('.',',');
+ const caption=value+' '+tr('мс/кадр');
+ if(label.textContent!==caption)label.textContent=caption
+}
 function tick(now){
  if(exportJob){requestAnimationFrame(tick);return}
  if(playing&&duration&&now-last>=32){
@@ -441,7 +449,16 @@ function tick(now){
  invalidate()
  }
  if(dirty){
-  try{draw()}catch(error){
+  try{
+   const start=performance.now();
+   draw();
+   const sample=performance.now()-start;
+   previewTiming=previewTiming===null||!playing?sample:previewTiming*.75+sample*.25;
+   if(!playing||now>=showPreviewTimingAt){
+    showPreviewTimingAt=now+250;
+    renderPreviewTiming()
+   }
+  }catch(error){
    dirty=false;run(false);console.error(error);
    message(tr('Ошибка отрисовки. Измените настройки или откройте другой файл.'))
   }

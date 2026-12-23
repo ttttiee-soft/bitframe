@@ -137,6 +137,9 @@ const english={
  "Позиция": "Position",
  "Цикл": "Loop",
  "Ускорение GPU": "GPU acceleration",
+ "мс/кадр": "ms/frame",
+ "— мс/кадр": "— ms/frame",
+ "Время отрисовки предпросмотра в основном потоке. Не замер GPU или экспорта.": "Preview rendering time on the main thread. Not GPU completion or export time.",
  "Перетащите видео или фото сюда": "Drop a video or photo here",
  "Ширина ": "Width ",
  "Сохранять пропорции": "Lock aspect ratio",
@@ -195,6 +198,7 @@ translatePage();
 language.onchange=()=>{
  try{localStorage.setItem('bitframeLanguage',language.value)}catch{}
  translatePage();
+ renderPreviewTiming();
  updatePlayLabel();updateViewLabels();
  $('native').title=tr('Оригинал ')+$('native').dataset.size;
  const draft=document.querySelector('#extras input[type=text]')?.value;
