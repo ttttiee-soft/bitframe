@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitframe • Локальная студия</title>
+<style>
+.ramp{position:relative;height:28px;margin:14px 13px 36px;border-radius:5px}
+.ramp .pin{position:absolute;top:21px;transform:translateX(-50%);width:23px;height:29px;min-height:0;padding:0;touch-action:none;cursor:ew-resize;border:2px solid white;box-shadow:0 1px 5px #0009}
+.pin:focus{outline:2px solid #164cbb;outline-offset:2px}
+.km-chip,.km-ghost{width:38px;height:32px;border-radius:5px;border:1px solid #888}
+.km-chip{touch-action:none;cursor:grab}
+.km-chip.swap-target{box-shadow:0 0 0 3px white}
+.km-ghost{position:fixed;transform:translate(-50%,-115%);pointer-events:none;z-index:10;box-shadow:0 2px 6px #000}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--panel:#1a1a1c;--line:#303033;--muted:#aaaab0;--side:clamp(320px,26vw,368px);--head:68px;--foot:64px;--pad:clamp(14px,1.7vw,24px)}
+body{margin:0;background:#101011;color:#efefed;font:15px Consolas,monospace}
+button,input,select{min-width:0;font:inherit;color:inherit;accent-color:#efefed}
+button,select,input:is([type=text],[type=number]){background:#262628;border:1px solid #47474a;border-radius:3px;padding:7px 11px;min-height:34px;font-size:14px;max-width:100%}
+button,select,label,summary,input:is([type=checkbox],[type=range],[type=color]){cursor:pointer}
+button:hover:enabled,select:hover:enabled,summary:hover{background:#38383c}
+button:disabled,select:disabled,input:disabled{opacity:.55;cursor:default}
+button.active{background:#efefed;color:#101011}
+button.active:hover:enabled{background:white}
+a,small,#duration,#name,#utilities,.method{color:var(--muted)}
+a{text-decoration:none}a:hover{color:white;text-decoration:underline}
+small{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+header,.brand,nav,footer,#utilities,.row,label,.size-pair{display:flex;align-items:center;gap:10px}
+.row{flex-wrap:wrap;margin:10px 0}
+.space{flex:1;min-width:0}
+header,footer,#utilities{background:var(--panel);padding:0 var(--pad);gap:20px;font-size:14px}
+header{height:var(--head);border-bottom:1px solid var(--line);padding-left:0}
+.brand{width:var(--side);flex:none;padding:0 18px 0 var(--pad);border-right:1px solid var(--line)}
+strong,h3,summary,#open,#outputMenu,.brand button,.modes button{text-transform:uppercase;font-weight:bold}
+strong{font-size:22px;display:flex;gap:12px;align-items:center}
+strong:before{content:"";width:30px;height:30px;background:radial-gradient(circle,currentColor 1.8px,transparent 2.4px) 0 0/5px 5px;mask-image:linear-gradient(130deg,#0002,#000 38%,#000 55%,transparent)}
+.brand button,#open,#language,#utilities button,#play,.modes button{background:transparent;border-color:transparent;padding-inline:5px}
+.brand button,#language,#zoomLabel{margin-left:auto}
+#open,nav>button,#outputMenu{display:flex;align-items:center;justify-content:center;gap:10px;flex:none}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5}
+#name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:1px solid #444;padding-left:18px}
+#language{flex:none}
+option{background:#242426;color:white}
+#outputMenu{background:#efefed;color:#101011;min-width:126px}
+#outputMenu:hover{background:#d6d6d6}
+#outputMenu:not([popovertarget]) svg{display:none}
+.drop:after{content:"";display:inline-block;width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin:0 3px 0 8px}
+main{height:calc(100dvh - var(--head));display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--foot)}
+section{grid-area:1/2/3/3;min-height:0;display:flex;flex-direction:column;background:#101011;position:relative}
+nav{flex-wrap:wrap;padding:0 var(--pad);min-height:var(--head);gap:8px;background:#161617;border-bottom:1px solid var(--line)}
+#compare{width:186px}
+#compare:before{content:"";width:14px;height:11px;border:1px solid;border-radius:2px;box-shadow:inset -7px 0}
+#stage{min-height:0;flex:1;position:relative;margin:clamp(12px,2.2vw,32px);touch-action:none;cursor:grab;overflow:hidden}
+#stage:active{cursor:grabbing}
+canvas{position:absolute;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#status{position:absolute;bottom:calc(var(--foot) + 4px);left:50%;transform:translateX(-50%);background:#19191bf5;padding:6px 12px;max-width:95%;width:max-content;border-radius:4px;pointer-events:none}
+#msg{color:#ddd}
+progress{height:8px;margin-right:10px}
+footer,#utilities{border-top:1px solid var(--line);height:var(--foot);flex:none}
+#play{width:24px;flex:none}
+#play:before{content:"";display:block;width:6px;height:15px;border-inline:3px solid}
+#play.paused:before{width:0;height:0;border:8px solid transparent;border-left:13px solid}
+#seek{flex:1;min-width:30px}
+#utilities,aside{border-right:1px solid var(--line)}
+#utilities{justify-content:space-between;gap:6px}
+aside{overflow:auto;overflow-anchor:none;background:var(--panel);padding:0 var(--pad) 24px;scrollbar-width:thin;scrollbar-color:#555 transparent}
+article,details{border-bottom:1px solid var(--line);padding:15px 0}
+h3,summary{margin:0;font-size:14px}
+summary{list-style:none;padding:5px 0}
+#base{border:0;padding-bottom:0}
+#base .row{display:grid;grid-template-columns:12ch 1fr auto;gap:6px}
+#base output{min-width:46px}
+#extras input[type=text]{font-size:13px;padding-inline:6px}
+#extras .row:has(input[type=text]){flex-direction:column;align-items:stretch}
+#stack .modes{margin-top:0;margin-bottom:8px}
+#stack article>.row:first-child{font-size:18px;font-weight:bold;text-transform:uppercase;margin:14px 0 20px}
+article>.row:first-child>label{width:100%;flex-direction:row-reverse;justify-content:space-between}
+input[type=checkbox]{margin:0;width:16px;height:16px}
+:is(#gpu,#loop,.effect input,#stack article>.row:first-child input){appearance:none;width:29px;height:16px;border-radius:12px;background:#555;flex:none}
+:is(#gpu,#loop,.effect input,#stack article>.row:first-child input):before{content:"";display:block;background:white;width:10px;height:10px;border-radius:50%;margin:3px}
+:is(#gpu,#loop,.effect input,#stack article>.row:first-child input):checked{background:#efefed}
+:is(#gpu,#loop,.effect input,#stack article>.row:first-child input):checked:before{transform:translateX(13px);background:#111}
+.modes{gap:0;border-bottom:1px solid #454549;margin-bottom:18px}
+.modes button{flex:1;border-radius:0;color:var(--muted);min-height:43px}
+.modes button[aria-pressed=true]{color:white;border-bottom:2px solid white}
+.method{width:28%}
+#stack select{background:#1a1a1c}
+#stack article>div:not(.row,[hidden]){display:flex;flex-direction:column}
+.flags{order:1;justify-content:space-between;padding-right:5%;margin:14px 0 10px}
+output{background:#121214;padding:5px 8px;border-radius:2px;text-align:center;min-width:58px;font:bold 14px Consolas,monospace}
+input[type=range]{width:100%;margin:0;height:20px;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,#dedede var(--fill),#47474a var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;background:#efefed;border-radius:50%;margin-top:-5px}
+input[type=range]::-moz-range-track{height:3px;background:#47474a}
+input[type=range]::-moz-range-progress{height:3px;background:#dedede}
+input[type=range]::-moz-range-thumb{border:0;background:#efefed}
+#palette>.row{margin:12px 0 0}
+#palettes[aria-expanded=true]{background:#39393d}
+#palettes[aria-expanded=true]:after{transform:rotate(225deg)}
+.effect{display:flex;align-items:center;gap:14px}
+.effect button{flex:1;background:none;border:0;text-align:left;padding:0;font-weight:bold;text-transform:uppercase}
+summary:before,.effect button:before{content:"";display:inline-block;width:7px;height:7px;border:solid var(--muted);border-width:1px 1px 0 0;transform:rotate(45deg);margin:0 12px 1px 1px}
+details[open] summary:before,.effect button[aria-expanded=true]:before{transform:rotate(135deg)}
+#extras article{padding:10px 0}
+#kmPanel{margin-top:10px}
+#swatches{gap:5px}
+[popover]{position:fixed;inset:auto;margin:0;padding:14px;background:#202023;color:inherit;border:1px solid #48484c;border-radius:6px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);box-shadow:0 10px 40px #0008}
+[popover] button,.compact-actions button{font-size:13px;padding:6px 8px}
+#library{margin-top:10px}
+#library button,#library input{font-size:13px;padding:6px 8px}
+#library .row:last-child button{flex:1}
+#profileList{padding:4px;background:#121214;border:1px solid #38383c;border-radius:4px;max-height:214px;overflow:auto;scrollbar-width:thin}
+#profileList div{display:flex}
+#profileList button{border:0;background:transparent;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#profileList button:first-child{flex:1}
+#library:has(#profileName:disabled) .row:has(#profileName),#paletteOut:disabled{display:none}
+#profileList button[aria-current=true],#profileList button:hover{background:#343437}
+#profileList button+button:hover{color:#ff9797}
+#profileList i{float:right;display:flex;width:34%;height:13px;margin:2px 0 0 8px}
+#profileList i span{flex:1}
+.brand button{font-size:12px;font-weight:400;text-transform:none;color:#c6c6ca}
+#formats,#presetActions{padding:5px;width:255px}
+#presetActions .row{display:block;margin:0}
+#presetActions h3{font-size:12px;color:var(--muted);padding:10px 12px}
+#formats button,#presetActions button{width:100%;display:block;text-align:left;background:none;border:none;padding:11px 12px;font-size:14px}
+#formats button:hover,#presetActions button:hover{background:#353538}
+#formats{width:274px}
+#formats button+button{border-top:1px solid #363638}
+#formats span{float:right}
+#formats small{display:block;font-size:12px;margin-top:4px}
+#sizes{width:290px}
+#sizes input[type=number]{width:100%}
+#sizes label{flex-wrap:wrap;margin-bottom:12px}
+#native{width:100%}
+#zoom{padding:5px}
+#zoom button{font-size:18px;width:46px}
+#zoom button+button{margin-left:5px}
+#scope{width:100%}
+#kmPanel .compact-actions button{flex:auto}
+#swatches .km-chip{width:34px;padding:0}
+#swatches .km-chip:hover{outline:1px solid white}
+@media(max-height:780px),(max-width:1100px){:root{--head:54px;--foot:50px}header,footer{gap:10px}nav{gap:5px;padding:8px}nav>button{padding-inline:7px}article,details{padding:9px 0}#stack article>.row:first-child{margin:8px 0}.row{margin:6px 0}#stage{margin:12px}}
+@media(max-width:940px){
+ header{height:auto;flex-wrap:wrap;gap:6px;padding:8px 12px}
+ .brand{width:100%;border:0;padding:0}
+ #name{flex:1;min-width:0;padding-left:5px}
+ main{display:block;height:auto}
+ section{height:65dvh;min-height:350px}
+ nav{padding:8px;flex-wrap:wrap}
+ footer{gap:8px;padding:0 10px;font-size:12px}
+ #outputMenu{min-width:auto}
+ #stage{margin:10px}
+}
+@media(max-width:680px){
+ nav{display:grid;grid-template-columns:1fr auto}
+ nav>button{font-size:12px}
+ #compare{width:auto}
+ #zoomLabel{margin:0;width:100%}
+ #info{width:100%}
+ #name{order:3;flex-basis:100%;border:0}
+ footer label{gap:5px}
+}
+@media(max-width:359px){
+ footer{gap:5px;font-size:11px}
+ nav>button{padding-inline:4px;gap:4px}
+ .brand{gap:6px}
+ .flags{padding:0}
+}
+</style>
+<header>
+<div class="brand"><strong>Bitframe</strong><button class="drop" popovertarget="presetActions">Пресеты</button></div>
+<div id="presetActions" popover><h3>Пресет обработки</h3><div class="row"><button id="presetOut">Сохранить в файл</button><button id="presetIn">Из файла…</button></div><input hidden type="file" id="jsonFile" accept=".json,application/json"></div>
+<button id="open"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 17V3H8L11 6H19V17Z"/></svg>Открыть</button><input hidden type="file" id="file" accept="image/*,video/*">
+<span id="name">Демо · Рельеф</span>
+<select id="language" aria-label="Язык"><option value="ru">RU</option><option value="en">EN</option></select>
+<button id="outputMenu" popovertarget="formats">Экспорт<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4H16V15"/></svg></button>
+<div id="formats" popover><button id="still">PNG</button><button id="export">MP4</button><button id="svg">SVG</button></div>
+</header>
+<main><section>
+<nav>
+<button id="compare" aria-pressed="false">Показать оригинал</button>
+<button id="info" class="drop" popovertarget="sizes" title="Размер экспорта"></button>
+<div id="sizes" popover><div class="size-pair"><label>Ширина <input id="width" type="number" min="1" max="8192"></label><span aria-hidden="true">×</span><label>Высота <input id="height" type="number" min="1" max="8192"></label></div><label title="Сохранять пропорции"><input type="checkbox" id="link" checked>Пропорции</label><button id="native">Исходный размер</button></div>
+
+<button id="zoomLabel" class="drop" popovertarget="zoom" title="Масштаб">100%</button>
+<div id="zoom" popover><button id="zoomOut" aria-label="Уменьшить масштаб">−</button><button id="zoomIn" aria-label="Увеличить масштаб">+</button></div>
+<button id="fit" title="Вписать изображение в окно">По размеру окна</button>
+
+</nav>
+<div id="stage" tabindex="0" role="region" aria-label="Предпросмотр"><canvas id="view"></canvas></div>
+
+<div id="status" role="status"><progress hidden id="progress"></progress><small id="msg">Перетащите видео или фото сюда</small></div>
+<footer><button id="play" aria-label="Пауза"></button><span id="time"></span><input id="seek" aria-label="Позиция" type="range" min="0" max="12" step=".001" value="0"><span id="duration"></span><label>Повторять<input id="loop" type="checkbox" checked></label></footer>
+</section>
+<aside><div id="stack"></div><details id="palette" open><summary>Цвет ячеек</summary>
+<div class="row"><select class="space" id="colorMode" aria-label="Цвет ячеек"><option>Средний цвет</option><option>K-Means</option></select><button id="palettes" class="drop" aria-controls="library" aria-expanded="false">Палитры</button></div>
+<div id="library" hidden><div id="profileList"></div>
+<small id="libraryError" role="alert" hidden>Библиотека повреждена или недоступна. Запись отключена. Сохраните палитру в файл.</small>
+<div class="row"><input type="text" class="space" id="profileName" placeholder="Название палитры" maxlength="48"><button id="savePalette">В библиотеку</button></div><div class="row"><button id="paletteOut">Палитра в файл</button><button id="paletteIn">Из файла…</button></div>
+</div>
+<div id="kmPanel" hidden><select id="scope" aria-label="Подбор палитры"><option value="frame">Каждый кадр</option><option value="video">Весь ролик</option></select><div class="row"><label for="count" class="space">Цветов</label><output id="countLabel">8</output></div>
+<input type="range" min="2" max="32" value="8" id="count">
+<div id="swatches" class="row"></div><div id="rules"></div><small id="kmStatus"></small>
+<div class="compact-actions"><div class="row"><button id="analyze">Пересчитать</button><button id="restoreColors">Вернуть цвета</button></div>
+<small>Нажмите цвет для замены, перетащите для обмена. <span id="maskNote">Чёрная маска добавляется отдельно.</span></small></div></div></details>
+
+<details><summary>Цветокоррекция</summary><article id="base"></article></details><div id="extras"></div></aside>
+<div id="utilities"><label title="Ускорение GPU"><input id="gpu" type="checkbox" checked><span id="engine">GPU</span></label><a href="https://t.me/ttttiee" target="_blank" rel="noopener noreferrer">@ttttiee</a><button id="reset">Сбросить</button></div></main>
+<script src="vendor/mp4/build/mp4-muxer.js"></script>
+<script src="vendor/media.js"></script>
+<script src="language.js"></script><script src="flow.js"></script><script src="palette.js"></script><script src="studio.js"></script><script src="gpu.js"></script><script src="export.js"></script><script src="files.js"></script><script>editor();resize();requestAnimationFrame(tick)</script></html>
