@@ -92,6 +92,8 @@ const english={
  "Уменьшенный просмотр · PNG ": "Scaled preview · PNG ",
  "Размер уменьшен пропорционально": "Scaled down to preserve aspect ratio",
  "Обработка на устройстве · без звука": "Processed on device · no audio",
+ "Вся обработка на устройстве": "All processing is local",
+ "Файлы не отправляются на сервер": "Your files are not uploaded to a server",
  " с": " s",
  "Пауза": "Pause",
  "Воспроизвести": "Play",

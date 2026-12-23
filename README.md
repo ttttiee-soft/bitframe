@@ -2,7 +2,9 @@
 
 **[Open Bitframe in your browser](https://ttttiee-soft.github.io/bitframe/)**
 
-Bitframe is a completely free browser editor built for **video dithering and pixelation**. Open a clip, preview the effect in motion, and export an MP4 or a sequence of frames. You can also process still images. No account or installation required. Your files stay on your device.
+Bitframe is a completely free browser editor built for **video dithering and pixelation**. Open a clip, preview the effect in motion, and export an MP4 or a sequence of frames. You can also process still images. No account or installation required.
+
+**All processing is local.** Bitframe processes and exports your media in the browser, on your device. Your source files are not uploaded to a server.
 
 ![A five-second video in Bitframe switching from the original to Mask and then Color](images/demo.gif)
 
@@ -20,7 +22,7 @@ To try the same settings, open your own clip and select **Mask → Atkinson**. S
 
 **Color** builds each frame from a limited palette without adding a separate black mask. Neighboring colors create the impression of shades in between. In the demo, eight colors are enough to suggest the soft transitions across the cheek.
 
-At **0%** dithering intensity, each cell takes the nearest palette color. At **100%**, the full pattern is visible. Use one palette across the clip for consistent colors, or generate a new palette for each frame.
+At **0%** dithering intensity, each cell takes the nearest palette color. At **100%**, the full pattern is visible. Use **Entire video** to build one palette from sampled frames and keep it consistent throughout the clip. Use **Each frame** to adapt the palette as the footage changes. You can replace individual colors in either mode.
 
 <details>
 <summary>View a full-size screenshot of Mask mode</summary>

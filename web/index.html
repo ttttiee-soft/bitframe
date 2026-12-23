@@ -62,6 +62,7 @@ footer,#utilities{border-top:1px solid var(--line);height:var(--foot);flex:none}
 #utilities,aside{border-right:1px solid var(--line)}
 #utilities{justify-content:space-between;gap:6px}
 aside{overflow:auto;overflow-anchor:none;background:var(--panel);padding:0 var(--pad) 24px;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.local-note{display:block;margin:12px 0 0;font-size:12px;line-height:1.35}
 article,details{border-bottom:1px solid var(--line);padding:15px 0}
 h3,summary{margin:0;font-size:14px}
 summary{list-style:none;padding:5px 0}
@@ -190,7 +191,7 @@ details[open] summary:before,.effect button[aria-expanded=true]:before{transform
 <div id="status" role="status"><progress hidden id="progress"></progress><small id="msg">Перетащите видео или фото сюда</small></div>
 <footer><button id="play" aria-label="Пауза"></button><span id="time"></span><input id="seek" aria-label="Позиция" type="range" min="0" max="12" step=".001" value="0"><span id="duration"></span><label>Повторять<input id="loop" type="checkbox" checked></label></footer>
 </section>
-<aside><div id="stack"></div><details id="palette" open><summary>Цвет ячеек</summary>
+<aside><small class="local-note" title="Файлы не отправляются на сервер">Вся обработка на устройстве</small><div id="stack"></div><details id="palette" open><summary>Цвет ячеек</summary>
 <div class="row"><select class="space" id="colorMode" aria-label="Цвет ячеек"><option>Средний цвет</option><option>K-Means</option></select><button id="palettes" class="drop" aria-controls="library" aria-expanded="false">Палитры</button></div>
 <div id="library" hidden><div id="profileList"></div>
 <small id="libraryError" role="alert" hidden>Библиотека повреждена или недоступна. Запись отключена. Сохраните палитру в файл.</small>
@@ -203,7 +204,7 @@ details[open] summary:before,.effect button[aria-expanded=true]:before{transform
 <small>Нажмите цвет для замены, перетащите для обмена. <span id="maskNote">Чёрная маска добавляется отдельно.</span></small></div></div></details>
 
 <details><summary>Цветокоррекция</summary><article id="base"></article></details><div id="extras"></div></aside>
-<div id="utilities"><label title="Ускорение GPU"><input id="gpu" type="checkbox" checked><span id="engine">GPU</span></label><a href="https://t.me/ttttiee" target="_blank" rel="noopener noreferrer">@ttttiee</a><button id="reset">Сбросить</button></div></main>
+<div id="utilities"><label title="Ускорение GPU"><input id="gpu" type="checkbox" checked><span id="engine">GPU</span></label><a href="https://linktr.ee/ttttiee" target="_blank" rel="noopener noreferrer">@ttttiee</a><button id="reset">Сбросить</button></div></main>
 <script src="vendor/mp4/build/mp4-muxer.js"></script>
 <script src="vendor/media.js"></script>
 <script src="language.js"></script><script src="flow.js"></script><script src="palette.js"></script><script src="studio.js"></script><script src="gpu.js"></script><script src="export.js"></script><script src="files.js"></script><script>editor();resize();requestAnimationFrame(tick)</script></html>
