@@ -198,7 +198,7 @@ translatePage();
 language.onchange=()=>{
  try{localStorage.setItem('bitframeLanguage',language.value)}catch{}
  translatePage();
- renderPreviewTiming();
+ if(typeof renderPreviewTiming==='function')renderPreviewTiming();
  updatePlayLabel();updateViewLabels();
  $('native').title=tr('Оригинал ')+$('native').dataset.size;
  const draft=document.querySelector('#extras input[type=text]')?.value;

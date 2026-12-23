@@ -436,6 +436,7 @@ function run(on){
 let previewTiming=null,showPreviewTimingAt=0;
 function renderPreviewTiming(){
  const label=$('previewMs');
+ if(!label)return;
  let value=previewTiming===null?'—':previewTiming.toFixed(1);
  if(language.value==='ru')value=value.replace('.',',');
  const caption=value+' '+tr('мс/кадр');

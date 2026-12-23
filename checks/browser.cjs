@@ -2,12 +2,15 @@ const fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {spawn}=require('node:child_process');
 const root=path.join(__dirname,'../web');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const scripts=new Set([...html.matchAll(/<script src="([^"]+)"/g)].map(m=>'/'+m[1]));
+const scripts=new Set([...html.matchAll(/<script src="([^"]+)"/g)].map(m=>'/'+m[1].split('?',1)[0]));
 
 async function checkEditor(){
  const assert=(ok,label)=>{if(!ok)throw Error(label)};
  run(false);
  const play=$('play'),stage=$('stage');
+ invalidate();
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ assert(stage.contains($('previewMs'))&&/\d/.test($('previewMs').textContent),'preview timing is populated inside the stage');
  const switchLanguage=lang=>{
   $('language').value=lang;
   $('language').dispatchEvent(new Event('change'));
@@ -221,7 +224,8 @@ function finish(result){
 }
 const server=http.createServer((req,res)=>{
  if(req.url==='/')return res.end(page);
- if(scripts.has(req.url))return res.end(fs.readFileSync(path.join(root,req.url)));
+ const pathname=req.url.split('?',1)[0];
+ if(scripts.has(pathname))return res.end(fs.readFileSync(path.join(root,pathname)));
  if(req.url==='/pass'||req.url.startsWith('/fail?')){
   res.end();finish(req.url==='/pass'?'PASS':decodeURIComponent(req.url));return
  }
